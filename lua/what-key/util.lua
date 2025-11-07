@@ -20,33 +20,11 @@ function M.check_cache()
   end
 end
 
-function M.without(tbl, key)
-  local new = {}
-  for k, v in pairs(tbl) do
-    if k ~= key then
-      new[k] = v
-    end
-  end
-  return new
-end
-
-function M.count(tab)
-  local ret = 0
-  for _, _ in pairs(tab) do
-    ret = ret + 1
-  end
-  return ret
-end
-
 function M.get_mode()
   local mode = vim.api.nvim_get_mode().mode
   mode = mode:gsub(M.t("<C-V>"), "v")
   mode = mode:gsub(M.t("<C-S>"), "s")
   return mode:lower()
-end
-
-function M.is_empty(tab)
-  return M.count(tab) == 0
 end
 
 function M.t(str)
@@ -85,36 +63,6 @@ local Tokens = {
   [">"] = strbyte(">"),
   ["-"] = strbyte("-"),
 }
-
--- --- Returns the keys of a keymap, taking multibyte and special keys into account
--- ---@param lhs string
--- ---@param opts? {norm?: boolean}
--- function M.keys(lhs, opts)
---   lhs = opts and opts.norm == false and lhs or M.norm(lhs)
---   if M.cache.keys[lhs] then
---     return M.cache.keys[lhs]
---   end
---   local ret = {} ---@type string[]
---   local bytes = vim.fn.str2list(lhs) ---@type number[]
---   local special = nil ---@type string?
---   for _, byte in ipairs(bytes) do
---     local char = vim.fn.nr2char(byte) ---@type string
---     if char == "<" then
---       special = "<"
---     elseif special then
---       special = special .. char
---       if char == ">" then
---         ret[#ret + 1] = special == "<lt>" and "<" or special
---         special = nil
---       end
---     else
---       ret[#ret + 1] = char
---     end
---   end
---
---   M.cache.keys[lhs] = ret
---   return ret
--- end
 
 ---@return KeyCodes
 function M.parse_keys(keystr)
@@ -256,22 +204,13 @@ function M.update_mode(mode, _op)
     local op, opfunc = M.get_operator(_op)
     if opfunc and tostring(opfunc) ~= "" then
       mode = mode == "n" and "no" or mode
-      vim.api.nvim_command("doautocmd <nomodeline> User WhatKeyMode_" .. mode .. "_g@_" .. opfunc)
+      vim.cmd("doautocmd <nomodeline> User WhatKeyMode_" .. mode .. "_g@_" .. opfunc)
     elseif op and tostring(op) ~= "" then
       mode = mode == "n" and "no" or mode
-      vim.api.nvim_command("doautocmd <nomodeline> User WhatKeyMode_" .. mode .. "_" .. op)
+      vim.cmd("doautocmd <nomodeline> User WhatKeyMode_" .. mode .. "_" .. op)
     else
-      vim.api.nvim_command("doautocmd <nomodeline> User WhatKeyMode_" .. mode)
+      vim.cmd("doautocmd <nomodeline> User WhatKeyMode_" .. mode)
     end
-  end
-end
-
-M.ctrlkey = function(c)
-  local byte = string.byte(c)
-  if byte >= 1 and byte <= 31 then
-    return "<C-" .. string.char(byte + 64) .. ">"
-  else
-    return c
   end
 end
 

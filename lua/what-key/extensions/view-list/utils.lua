@@ -13,7 +13,10 @@ end
 function M.show_cursor()
   local buf = vim.api.nvim_get_current_buf()
   local cursor = vim.api.nvim_win_get_cursor(0)
-  vim.api.nvim_buf_add_highlight(buf, Config.namespace, "Cursor", cursor[1] - 1, cursor[2], cursor[2] + 1)
+  vim.api.nvim_buf_set_extmark(buf, Config.namespace, cursor[1] - 1, cursor[2], {
+    end_col = cursor[2] + 1,
+    hl_group = "Cursor",
+  })
 end
 
 function M.get_bounds(opts)

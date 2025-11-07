@@ -199,10 +199,6 @@ function M.hide()
   return { exit = true }
 end
 
-M.launch_wk = function()
-  vim.dbglog("launch_wk")
-end
-
 function M.back()
   local vstate = require("what-key.view.state")
   if vstate.keys ~= "" then

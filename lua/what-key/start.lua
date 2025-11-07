@@ -46,8 +46,4 @@ function M.start_command(keys, mode)
   end
 end
 
-function M.toggle_background()
-  M.start("", { mode = "n", auto = true, background = true, _start_type = "background" })
-end
-
 return M

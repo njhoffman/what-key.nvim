@@ -1,7 +1,7 @@
 local state = {
   keys = nil,
   prev_keys = nil,
-  mode = 'n',
+  mode = "n",
   reg = nil,
   count = 0,
   timing = {

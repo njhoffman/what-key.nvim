@@ -2,7 +2,12 @@ local Config = require("what-key.config")
 local view_utils = require("what-key.extensions.view-list.utils")
 local state = require("what-key.extensions.view-list.state")
 
-local highlight = vim.api.nvim_buf_add_highlight
+local function highlight(buf, ns, hl_group, line, col_start, col_end)
+  vim.api.nvim_buf_set_extmark(buf, ns, line, col_start, {
+    end_col = col_end,
+    hl_group = hl_group,
+  })
+end
 
 local animate_height = function(win, height)
   local current_height = vim.api.nvim_win_get_height(win)

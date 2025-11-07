@@ -3,7 +3,7 @@ local state = require("what-key.keys.state")
 local M = {}
 
 function M.check_health()
-  vim.health.report_start("WhatKey: checking conflicting keymaps")
+  vim.health.start("WhatKey: checking conflicting keymaps")
   for _, tree in pairs(state.mappings) do
     M.update_keymaps(tree.mode, tree.buf)
     tree.tree:walk( ---@param node Node
@@ -18,7 +18,7 @@ function M.check_health()
           local msg = ("conflicting keymap exists for mode **%q**, lhs: **%q**"):format(tree.mode, node.mapping.prefix)
           vim.fn["health#report_warn"](msg)
           local cmd = node.mapping.cmd or " "
-          vim.health.report_info(("rhs: `%s`"):format(cmd))
+          vim.health.info(("rhs: `%s`"):format(cmd))
         end
       end
     )
@@ -32,12 +32,12 @@ function M.check_health()
     end
     msg = (msg .. " for mode **%q**, buf: %d, lhs: **%q**"):format(dup.mode, dup.buf or 0, dup.prefix)
     if dup.buf == dup.other.buffer then
-      vim.health.report_error(msg)
+      vim.health.error(msg)
     else
-      vim.health.report_warn(msg)
+      vim.health.warn(msg)
     end
-    vim.health.report_info(("old rhs: `%s`"):format(dup.other.rhs or ""))
-    vim.health.report_info(("new rhs: `%s`"):format(dup.cmd or ""))
+    vim.health.info(("old rhs: `%s`"):format(dup.other.rhs or ""))
+    vim.health.info(("new rhs: `%s`"):format(dup.cmd or ""))
   end
 end
 

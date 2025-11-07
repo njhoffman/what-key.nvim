@@ -22,6 +22,10 @@ local scroll = function(up, scrolloff)
 
   view_utils.set_cursor(cursor[1])
   Logger.log_row(state.rows[cursor[1]])
+
+  -- Update header and scrollbar after scroll
+  local view_list = require("what-key.extensions.view-list")
+  view_list.update_on_scroll()
 end
 
 local page = function(up)
@@ -40,6 +44,10 @@ local page = function(up)
   end
 
   view_utils.set_cursor(cursor[1])
+
+  -- Update header and scrollbar after page
+  local view_list = require("what-key.extensions.view-list")
+  view_list.update_on_scroll()
 end
 
 local M = {}
@@ -114,10 +122,6 @@ function M.show()
     style = "minimal",
     -- noautocmd = true,
     zindex = Config.options.window.zindex,
-    title = "test title",
-    title_pos = "center",
-    footer = "test footer",
-    footer_pos = "right",
   }
   -- TODO: footer/title only if border set
   if Config.options.window.position == "top" then

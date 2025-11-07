@@ -58,30 +58,39 @@ local function render_list(text)
 end
 
 local function render_footer(breadcrumbs)
-  -- hl = { [1] = { from = 1, group = "WhatKeyMode", line = 0, to = 5 },
-  if breadcrumbs and breadcrumbs.lines then
+  if breadcrumbs and breadcrumbs.lines and breadcrumbs.lines[1] then
     vim.api.nvim_win_set_config(state.win, {
       footer = breadcrumbs.lines[1],
+      footer_pos = "left", -- Left-aligned since content is manually centered in breadcrumbs.lua
     })
   end
-  -- for _, data in ipairs(text.hl) do
-  --   highlight(state.buf, config.namespace, data.group, data.line, data.from, data.to)
-  -- end
-  -- vim.api.nvim_win_call(state.win, function()
-  --   vim.fn.winrestview(view)
-  -- end)
 end
 
 local function render_title(title)
-  -- vim.api.nvim_win_set_config(state.win, {
-  --     title = title.lines[1],
-  --   })
-  -- vim.api.nvim_win_set_option('footer', breadcrumbs.lines[1])
-  -- vim.dbglog('**', title)
+  if title and title.lines and title.lines[1] then
+    vim.api.nvim_win_set_config(state.win, {
+      title = title.lines[1],
+      title_pos = "left", -- Left-aligned since we manually center content within the string
+    })
+  end
 end
 
 local window = require("what-key.extensions.view-list.window")
 local Layout = require("what-key.extensions.view-list.layout")
+
+-- Update header and scrollbar (called on scroll)
+local function update_on_scroll()
+  if not state.layout or not view_utils.is_valid(state.buf, state.win) then
+    return
+  end
+
+  -- Update header with current cursor position
+  render_title(state.layout:make_title())
+
+  -- Update scrollbar
+  local scrollbar = require("what-key.extensions.view-list.scrollbar")
+  scrollbar.render(state.win, state.buf, state.content_height)
+end
 
 local render = function(vstate, opts, map_group)
   if view_utils.is_enabled(vstate.parent_buf) then
@@ -91,11 +100,17 @@ local render = function(vstate, opts, map_group)
     end
 
     local layout = Layout:new(map_group)
-    render_list(layout:make_list())
+    -- Store layout and content height for scroll updates
+    state.layout = layout
+
+    local list_text = layout:make_list()
+    state.content_height = #list_text.lines
+
+    render_list(list_text)
     render_footer(layout:make_breadcrumbs())
     render_title(layout:make_title())
     --   M.show_debug()
   end
 end
 
-return { render = render }
+return { render = render, update_on_scroll = update_on_scroll }

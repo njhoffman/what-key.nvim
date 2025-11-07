@@ -44,6 +44,9 @@ function Layout:make_title()
   -- Get window width for layout
   local win_width = vim.api.nvim_win_get_width(state_module.win)
 
+  -- Reserve space for scrollbar padding on the right (1 char)
+  local usable_width = win_width - 1
+
   -- Left section: mode and keys
   local mode_str = string.format("(%s)", view_state.mode or "n")
   local keys_str = view_state.keys or ""
@@ -51,8 +54,8 @@ function Layout:make_title()
 
   -- Center section: keymap name
   local center = self.results.mapping and self.results.mapping.label or ""
-  -- Abbreviate if too long (max 40% of window width)
-  local max_center_width = math.floor(win_width * 0.4)
+  -- Abbreviate if too long (max 40% of usable width)
+  local max_center_width = math.floor(usable_width * 0.4)
   if vim.fn.strwidth(center) > max_center_width then
     center = center:sub(1, max_center_width - 1) .. (Config.options.icons.ellipsis or "…")
   end
@@ -70,19 +73,30 @@ function Layout:make_title()
   local center_w = vim.fn.strwidth(center)
   local right_w = vim.fn.strwidth(right)
 
-  -- Calculate positions for centering
-  local center_pos = math.max(left_w + 2, math.floor((win_width - center_w) / 2))
-  local space_left = math.max(1, center_pos - left_w)
-  local right_pos = win_width - right_w
-  local space_right = math.max(1, right_pos - center_pos - center_w)
+  -- Calculate positions to ensure no gaps
+  -- Center position tries to center the center text, but not before left section
+  local center_start = math.max(left_w + 1, math.floor((usable_width - center_w) / 2))
+  local right_start = usable_width - right_w
 
-  -- Build title line
-  local title_line = left .. string.rep(" ", space_left) .. center .. string.rep(" ", space_right) .. right
+  -- Build title line ensuring continuous border
+  local title_line = left
+  -- Add spacing from left to center
+  local space_to_center = center_start - left_w
+  if space_to_center > 0 then
+    title_line = title_line .. string.rep(" ", space_to_center)
+  end
+  title_line = title_line .. center
+  -- Add spacing from center to right
+  local space_to_right = right_start - center_start - center_w
+  if space_to_right > 0 then
+    title_line = title_line .. string.rep(" ", space_to_right)
+  end
+  title_line = title_line .. right
+  -- Add final padding for scrollbar
+  title_line = title_line .. " "
 
-  -- Add to title text with highlights
-  self.title:set(1, 1, left, "Mode")
-  self.title:set(1, left_w + space_left + 1, center, "Group")
-  self.title:set(1, right_pos + 1, right, "Value")
+  -- Set as single line (window titles don't support highlights)
+  self.title:set(1, 1, title_line, "Mode")
 
   return self.title
 end

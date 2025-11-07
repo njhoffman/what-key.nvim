@@ -2,12 +2,25 @@
 
 describe("what-key.tree", function()
   local Tree
+  local util
 
   before_each(function()
-    -- Reload the module for each test
+    -- Reload the modules for each test
     package.loaded["what-key.tree"] = nil
+    package.loaded["what-key.util"] = nil
     Tree = require("what-key.tree")
+    util = require("what-key.util")
   end)
+
+  -- Helper function to create properly formatted mappings
+  local function create_mapping(keystr, label, cmd)
+    local parsed = util.parse_keys(keystr)
+    return {
+      keys = parsed, -- parse_keys already returns {raw, internal, notation}
+      label = label,
+      cmd = cmd,
+    }
+  end
 
   describe("Tree:new()", function()
     it("should create a new tree instance", function()
@@ -25,43 +38,47 @@ describe("what-key.tree", function()
   describe("Tree:add()", function()
     it("should add a mapping to the tree", function()
       local tree = Tree:new()
-      local mapping = {
-        keys = { raw = "a" },
-        label = "Test",
-      }
+      local mapping = create_mapping("a", "Test", nil)
       tree:add(mapping)
-      local node = tree:get("a")
+
+      -- Get node using internal representation
+      local parsed = util.parse_keys("a")
+      local node = tree.root.children[parsed.internal[1]]
+
       assert.is_table(node)
-      assert.equal("a", node.prefix_i)
+      assert.is_not_nil(node.mapping)
+      assert.equal("Test", node.mapping.label)
     end)
 
     it("should create intermediate nodes for multi-key sequences", function()
       local tree = Tree:new()
-      local mapping = {
-        keys = { raw = "abc" },
-        label = "Test",
-      }
+      local mapping = create_mapping("abc", "Test", nil)
       tree:add(mapping)
 
-      -- Should be able to get intermediate nodes
-      local node_a = tree:get("a")
-      local node_ab = tree:get("ab")
-      local node_abc = tree:get("abc")
+      -- Parse to get internal representation
+      local parsed = util.parse_keys("abc")
 
+      -- Should be able to navigate through intermediate nodes
+      local node_a = tree.root.children[parsed.internal[1]]
       assert.is_table(node_a)
+
+      local node_ab = node_a.children[parsed.internal[2]]
       assert.is_table(node_ab)
+
+      local node_abc = node_ab.children[parsed.internal[3]]
       assert.is_table(node_abc)
+      assert.equal("Test", node_abc.mapping.label)
     end)
 
     it("should store mapping data on leaf nodes", function()
       local tree = Tree:new()
-      local mapping = {
-        keys = { raw = "x" },
-        label = "Test Label",
-        cmd = "<cmd>echo 'test'<cr>",
-      }
+      local mapping = create_mapping("x", "Test Label", "<cmd>echo 'test'<cr>")
       tree:add(mapping)
-      local node = tree:get("x")
+
+      local parsed = util.parse_keys("x")
+      local node = tree.root.children[parsed.internal[1]]
+
+      assert.is_table(node.mapping)
       assert.equal("Test Label", node.mapping.label)
       assert.equal("<cmd>echo 'test'<cr>", node.mapping.cmd)
     end)
@@ -76,27 +93,37 @@ describe("what-key.tree", function()
 
     it("should return nil for non-existent prefix", function()
       local tree = Tree:new()
-      local node = tree:get("nonexistent")
+      local parsed = util.parse_keys("nonexistent")
+      local node = tree:get(table.concat(parsed.internal))
       assert.is_nil(node)
     end)
 
     it("should support offset parameter to go up levels", function()
       local tree = Tree:new()
-      tree:add({ keys = { raw = "abc" }, label = "Test" })
+      local mapping = create_mapping("abc", "Test", nil)
+      tree:add(mapping)
+
+      local parsed = util.parse_keys("abc")
+      local path_abc = table.concat(parsed.internal)
+      local path_ab = table.concat(parsed.internal, "", 1, 2)
 
       -- Get node "abc" with offset -1 should give "ab"
-      local node = tree:get("abc", -1)
+      local node = tree:get(path_abc, -1)
       assert.is_table(node)
-      assert.equal("ab", node.prefix_i)
+      assert.equal(path_ab, node.prefix_i)
     end)
   end)
 
   describe("Tree:path()", function()
     it("should return path from root to node", function()
       local tree = Tree:new()
-      tree:add({ keys = { raw = "abc" }, label = "Test" })
+      local mapping = create_mapping("abc", "Test", nil)
+      tree:add(mapping)
 
-      local path = tree:path("abc")
+      local parsed = util.parse_keys("abc")
+      local path_abc = table.concat(parsed.internal)
+      local path = tree:path(path_abc)
+
       assert.is_table(path)
       -- Path should include root, a, ab, abc (4 nodes)
       assert.equal(4, #path)
@@ -104,7 +131,8 @@ describe("what-key.tree", function()
 
     it("should return empty table for non-existent path", function()
       local tree = Tree:new()
-      local path = tree:path("nonexistent")
+      local parsed = util.parse_keys("nonexistent")
+      local path = tree:path(table.concat(parsed.internal))
       assert.is_table(path)
       assert.equal(0, #path)
     end)
@@ -113,8 +141,10 @@ describe("what-key.tree", function()
   describe("Tree:walk()", function()
     it("should iterate over all nodes", function()
       local tree = Tree:new()
-      tree:add({ keys = { raw = "a" }, label = "A" })
-      tree:add({ keys = { raw = "b" }, label = "B" })
+      local mapping_a = create_mapping("a", "A", nil)
+      local mapping_b = create_mapping("b", "B", nil)
+      tree:add(mapping_a)
+      tree:add(mapping_b)
 
       local count = 0
       tree:walk(function(node)
@@ -127,11 +157,15 @@ describe("what-key.tree", function()
 
     it("should call callback with node parameter", function()
       local tree = Tree:new()
-      tree:add({ keys = { raw = "x" }, label = "X" })
+      local mapping = create_mapping("x", "X", nil)
+      tree:add(mapping)
+
+      local parsed = util.parse_keys("x")
+      local expected_prefix = table.concat(parsed.internal)
 
       local found_x = false
       tree:walk(function(node)
-        if node.prefix_i == "x" then
+        if node.prefix_i == expected_prefix then
           found_x = true
         end
       end)
@@ -143,20 +177,28 @@ describe("what-key.tree", function()
   describe("Integration tests", function()
     it("should handle complex tree with multiple branches", function()
       local tree = Tree:new()
-      tree:add({ keys = { raw = "fa" }, label = "File A" })
-      tree:add({ keys = { raw = "fb" }, label = "File B" })
-      tree:add({ keys = { raw = "wa" }, label = "Window A" })
-      tree:add({ keys = { raw = "wb" }, label = "Window B" })
+      tree:add(create_mapping("fa", "File A", nil))
+      tree:add(create_mapping("fb", "File B", nil))
+      tree:add(create_mapping("wa", "Window A", nil))
+      tree:add(create_mapping("wb", "Window B", nil))
+
+      -- Parse all the keys
+      local fa_parsed = util.parse_keys("fa")
+      local fb_parsed = util.parse_keys("fb")
+      local wa_parsed = util.parse_keys("wa")
+      local wb_parsed = util.parse_keys("wb")
+      local f_parsed = util.parse_keys("f")
+      local w_parsed = util.parse_keys("w")
 
       -- Should be able to retrieve all nodes
-      assert.is_table(tree:get("fa"))
-      assert.is_table(tree:get("fb"))
-      assert.is_table(tree:get("wa"))
-      assert.is_table(tree:get("wb"))
+      assert.is_table(tree:get(table.concat(fa_parsed.internal)))
+      assert.is_table(tree:get(table.concat(fb_parsed.internal)))
+      assert.is_table(tree:get(table.concat(wa_parsed.internal)))
+      assert.is_table(tree:get(table.concat(wb_parsed.internal)))
 
       -- Intermediate nodes should exist
-      assert.is_table(tree:get("f"))
-      assert.is_table(tree:get("w"))
+      assert.is_table(tree:get(table.concat(f_parsed.internal)))
+      assert.is_table(tree:get(table.concat(w_parsed.internal)))
     end)
   end)
 end)

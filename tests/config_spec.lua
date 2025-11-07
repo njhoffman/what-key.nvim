@@ -19,7 +19,8 @@ describe("what-key.config", function()
       assert.is_not_nil(Config.options.plugins.marks)
       assert.is_not_nil(Config.options.plugins.registers)
       assert.is_not_nil(Config.options.plugins.spelling)
-      assert.is_not_nil(Config.options.plugins.presets)
+      -- presets is at top level, not under plugins
+      assert.is_not_nil(Config.options.presets)
     end)
 
     it("should have window configuration", function()

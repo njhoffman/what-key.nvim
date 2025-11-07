@@ -135,8 +135,7 @@ local defaults = {
     animation_duration = 150, -- animation duration in ms
     animation_easing = "linear", -- easing: linear, ease-in, ease-out, ease-in-out
     -- Resize behavior
-    resize_dynamic = true, -- resize panel when showing subsequent lists
-    preserve_alignment = true, -- keep right-aligned elements aligned when not resizing
+    resize_dynamic = true, -- resize panel when showing subsequent lists (when false, alignment is always preserved)
     -- Scrollbar configuration
     scrollbar_enabled = true, -- show scrollbar when content exceeds height
     scrollbar_position = "right", -- "right" or "left"

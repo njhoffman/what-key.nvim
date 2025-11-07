@@ -26,7 +26,7 @@ local get_dimensions = function(self)
   local bounds = view_utils.get_bounds()
 
   -- Preserve alignment: store initial dimensions when dynamic resize is disabled
-  if not Config.options.window.resize_dynamic and Config.options.window.preserve_alignment then
+  if not Config.options.window.resize_dynamic then
     if not state.initial_column_width then
       state.initial_column_width = column_width
     else

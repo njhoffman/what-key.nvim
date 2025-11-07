@@ -37,8 +37,54 @@ function Layout:max_width(key)
 end
 
 function Layout:make_title()
+  local state_module = require("what-key.extensions.view-list.state")
+  local view_state = require("what-key.view.state")
+  local Config = require("what-key.config")
+
+  -- Get window width for layout
+  local win_width = vim.api.nvim_win_get_width(state_module.win)
+
+  -- Left section: mode and keys
+  local mode_str = string.format("(%s)", view_state.mode or "n")
+  local keys_str = view_state.keys or ""
+  local left = mode_str .. " " .. keys_str
+
+  -- Center section: keymap name
+  local center = self.results.mapping and self.results.mapping.label or ""
+  -- Abbreviate if too long (max 40% of window width)
+  local max_center_width = math.floor(win_width * 0.4)
+  if vim.fn.strwidth(center) > max_center_width then
+    center = center:sub(1, max_center_width - 1) .. (Config.options.icons.ellipsis or "…")
+  end
+
+  -- Right section: selection counter
+  local cursor_row = 1
+  if state_module.win and vim.api.nvim_win_is_valid(state_module.win) then
+    cursor_row = vim.api.nvim_win_get_cursor(state_module.win)[1]
+  end
+  local total_items = #self.items
+  local right = string.format("(%d/%d)", cursor_row, total_items)
+
+  -- Calculate widths
+  local left_w = vim.fn.strwidth(left)
+  local center_w = vim.fn.strwidth(center)
+  local right_w = vim.fn.strwidth(right)
+
+  -- Calculate positions for centering
+  local center_pos = math.max(left_w + 2, math.floor((win_width - center_w) / 2))
+  local space_left = math.max(1, center_pos - left_w)
+  local right_pos = win_width - right_w
+  local space_right = math.max(1, right_pos - center_pos - center_w)
+
+  -- Build title line
+  local title_line = left .. string.rep(" ", space_left) .. center .. string.rep(" ", space_right) .. right
+
+  -- Add to title text with highlights
+  self.title:set(1, 1, left, "Mode")
+  self.title:set(1, left_w + space_left + 1, center, "Group")
+  self.title:set(1, right_pos + 1, right, "Value")
+
   return self.title
-  -- require('what-key.layout.list')(self)
 end
 
 function Layout:make_list()

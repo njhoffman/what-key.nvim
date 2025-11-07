@@ -130,6 +130,16 @@ local defaults = {
     margin = { 1, 0, 1, 0 }, -- extra window margin [top, right, bottom, left]
     padding = { 1, 2, 1, 2 }, -- extra window padding [top, right, bottom, left]
     winblend = 0, -- value between 0-100 0 for fully opaque and 100 for fully transparent
+    -- Animation settings for opening/resizing
+    animation_enabled = false, -- enable animations
+    animation_duration = 150, -- animation duration in ms
+    animation_easing = "linear", -- easing: linear, ease-in, ease-out, ease-in-out
+    -- Resize behavior
+    resize_dynamic = true, -- resize panel when showing subsequent lists
+    preserve_alignment = true, -- keep right-aligned elements aligned when not resizing
+    -- Scrollbar configuration
+    scrollbar_enabled = true, -- show scrollbar when content exceeds height
+    scrollbar_position = "right", -- "right" or "left"
   },
   layout = {
     height = { min = 4, max = 25 }, -- min and max height of the columns

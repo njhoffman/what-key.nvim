@@ -25,6 +25,19 @@ local get_dimensions = function(self)
   local column_width = max_width
   local bounds = view_utils.get_bounds()
 
+  -- Preserve alignment: store initial dimensions when dynamic resize is disabled
+  if not Config.options.window.resize_dynamic and Config.options.window.preserve_alignment then
+    if not state.initial_column_width then
+      state.initial_column_width = column_width
+    else
+      -- Use stored width to keep alignment consistent
+      column_width = state.initial_column_width
+    end
+  else
+    -- Reset stored width when dynamic resize is enabled
+    state.initial_column_width = nil
+  end
+
   if column_width > bounds.width.max then
     column_width = bounds.width.max
   end

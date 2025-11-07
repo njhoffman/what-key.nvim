@@ -4,17 +4,20 @@ local M = {}
 
 -- stylua: ignore
 local links = {
-  -- [""]      = "Function",
-  Key       = "Function",
-  Separator = "Comment",
-  Operator  = "Keyword",
-  Group     = "Keyword",
-  Multi     = "Keyword",
-  Desc      = "Identifier",
-  Float     = "NormalFloat",
-  Value     = "Comment",
-  Border    = "FloatBorder",
-  Mode      = 'Special',
+  -- [""]         = "Function",
+  Key            = "Function",
+  KeyBuffer      = "Function", -- Buffer-local keys (defaults to same as Key)
+  Separator      = "Comment",
+  Operator       = "Keyword",
+  Group          = "Keyword",
+  Multi          = "Keyword",
+  Desc           = "Identifier",
+  Float          = "NormalFloat",
+  Value          = "Comment",
+  Border         = "FloatBorder",
+  Mode           = 'Special',
+  Scrollbar      = "PmenuSbar",
+  ScrollbarThumb = "PmenuThumb",
 }
 
 function M.setup()

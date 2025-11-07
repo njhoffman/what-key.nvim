@@ -73,27 +73,26 @@ function Layout:make_title()
   local center_w = vim.fn.strwidth(center)
   local right_w = vim.fn.strwidth(right)
 
-  -- Calculate positions to ensure no gaps
-  -- Center position tries to center the center text, but not before left section
-  local center_start = math.max(left_w + 1, math.floor((usable_width - center_w) / 2))
-  local right_start = usable_width - right_w
-
-  -- Build title line ensuring continuous border
+  -- Build title line ensuring it fills exactly win_width
   local title_line = left
+
+  -- Calculate ideal center position (centered in usable width)
+  local ideal_center_start = math.floor((usable_width - center_w) / 2)
+  -- But don't overlap with left section
+  local center_start = math.max(left_w + 1, ideal_center_start)
+
   -- Add spacing from left to center
   local space_to_center = center_start - left_w
-  if space_to_center > 0 then
-    title_line = title_line .. string.rep(" ", space_to_center)
-  end
+  title_line = title_line .. string.rep(" ", space_to_center)
   title_line = title_line .. center
+
+  -- Calculate remaining space and ensure we fill to win_width
+  local current_width = vim.fn.strwidth(title_line)
+  local remaining = win_width - current_width - right_w
+
   -- Add spacing from center to right
-  local space_to_right = right_start - center_start - center_w
-  if space_to_right > 0 then
-    title_line = title_line .. string.rep(" ", space_to_right)
-  end
+  title_line = title_line .. string.rep(" ", remaining)
   title_line = title_line .. right
-  -- Add final padding for scrollbar
-  title_line = title_line .. " "
 
   -- Set as single line (window titles don't support highlights)
   self.title:set(1, 1, title_line, "Mode")

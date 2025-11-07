@@ -142,10 +142,11 @@ local render_label = function(item, dim)
   local hl = item.type == "operator" and "Operator" or item.group and "Group" or "Desc"
   if children then
     hl = item.type == "operator" and "Operator" or item.group and "Group" or "Multi"
-    label = label
-      .. string.rep(" ", dim.max_label_width - Text.len(label) - #tostring(children) + 1)
-      .. " +"
-      .. children
+    -- Calculate padding to right-align: label + padding + " +" + children = max_label_width
+    -- padding = max_label_width - len(label) - len(" +") - len(children)
+    local children_str = tostring(children)
+    local padding = dim.max_label_width - Text.len(label) - 2 - #children_str  -- -2 for " +"
+    label = label .. string.rep(" ", padding) .. " +" .. children_str
   end
 
   return label, hl

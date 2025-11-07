@@ -26,10 +26,17 @@ function M.render(win, buf, content_height)
   local scrollbar_height = math.max(1, math.floor(visible_height * visible_height / content_height))
   local cursor_pos = vim.api.nvim_win_get_cursor(win)[1]
 
-  -- Calculate scrollbar position
-  local max_scroll = content_height - visible_height
-  local scroll_progress = math.min(1, (cursor_pos - 1) / max_scroll)
-  local scrollbar_pos = math.floor(scroll_progress * (visible_height - scrollbar_height))
+  -- Calculate scrollbar position based on cursor position
+  -- When cursor is at line 1, scrollbar should be at position 0
+  -- When cursor is at last line, scrollbar should be at bottom
+  local scroll_range = content_height - 1  -- Total range of cursor movement (1 to content_height)
+  local scrollbar_range = visible_height - scrollbar_height  -- Available space for scrollbar movement
+
+  local scroll_progress = (cursor_pos - 1) / math.max(1, scroll_range)
+  local scrollbar_pos = math.floor(scroll_progress * scrollbar_range + 0.5)  -- Round to nearest
+
+  -- Clamp to valid range
+  scrollbar_pos = math.max(0, math.min(scrollbar_pos, scrollbar_range))
 
   -- Get window width for positioning
   local win_width = vim.api.nvim_win_get_width(win)
@@ -38,23 +45,27 @@ function M.render(win, buf, content_height)
   -- Render scrollbar
   for i = 0, visible_height - 1 do
     local is_thumb = i >= scrollbar_pos and i < scrollbar_pos + scrollbar_height
-    local hl = is_thumb and "WhatKeyScrollbarThumb" or "WhatKeyScrollbar"
-    local char = is_thumb and "█" or "│"
 
-    if position == "right" then
-      -- Right-aligned scrollbar using virtual text
-      vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
-        virt_text = { { char, hl } },
-        virt_text_pos = "right_align",
-        priority = 100,
-      })
-    else
-      -- Left-aligned scrollbar
-      vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
-        virt_text = { { char, hl } },
-        virt_text_pos = "overlay",
-        priority = 100,
-      })
+    -- Only show thumb, not track (track looks like a border when border = "none")
+    if is_thumb then
+      local char = "█"
+      local hl = "WhatKeyScrollbarThumb"
+
+      if position == "right" then
+        -- Right-aligned scrollbar using virtual text
+        vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
+          virt_text = { { char, hl } },
+          virt_text_pos = "right_align",
+          priority = 100,
+        })
+      else
+        -- Left-aligned scrollbar
+        vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
+          virt_text = { { char, hl } },
+          virt_text_pos = "overlay",
+          priority = 100,
+        })
+      end
     end
   end
 end

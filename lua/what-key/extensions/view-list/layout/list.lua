@@ -57,7 +57,24 @@ local get_dimensions = function(self)
   end
 
   local columns = math.floor(win_width / column_width)
+
+  -- Calculate max_label_width based on column_width
   max_label_width = column_width - (intro_width + max_value_width)
+
+  -- Preserve label width when resize_dynamic is false to maintain right alignment
+  if not Config.options.window.resize_dynamic then
+    if not state.initial_max_label_width then
+      -- First render: store the calculated label width
+      state.initial_max_label_width = max_label_width
+    else
+      -- Subsequent renders: use stored label width for consistent alignment
+      max_label_width = state.initial_max_label_width
+    end
+  else
+    -- Reset stored width when dynamic resize is enabled
+    state.initial_max_label_width = nil
+  end
+
   local height = math.ceil(#self.items / columns)
   if height < bounds.height.min then
     height = bounds.height.min

@@ -2,6 +2,36 @@ local Config = require("what-key.config")
 
 local M = {}
 
+--[[
+SCROLLBAR BEHAVIOR AND TESTING:
+
+The scrollbar tracks the cursor position relative to the FULL list, not just the visible window.
+
+Expected behavior:
+1. Thumb size: Represents the ratio of visible lines to total lines
+   - Formula: thumb_height = floor(visible_height * visible_height / content_height)
+   - Example: 10 visible, 100 total → thumb = floor(10 * 10 / 100) = 1 line
+
+2. Thumb position: Based on cursor position in full list
+   - When cursor at line 1: thumb at top (position 0)
+   - When cursor at line N (last): thumb at bottom (position = visible_height - thumb_height)
+   - Formula: progress = (cursor_pos - 1) / (content_height - 1)
+             position = floor(progress * (visible_height - thumb_height) + 0.5)
+
+HOW TO TEST:
+1. Open a what-key menu with many items (>20 items, >10 visible lines)
+2. Move cursor to first item (line 1)
+   - Scrollbar thumb should be at the top
+3. Move cursor to last item (line N)
+   - Scrollbar thumb should be at the bottom
+4. Move cursor to middle item (line N/2)
+   - Scrollbar thumb should be roughly in the middle
+
+Debug: To see scrollbar calculations, add this before line "for i = 0":
+  print(string.format("Scrollbar: cursor=%d/%d, thumb_size=%d, thumb_pos=%d/%d",
+    cursor_pos, content_height, scrollbar_height, scrollbar_pos, scrollbar_range))
+--]]
+
 ---@param win number Window handle
 ---@param buf number Buffer handle
 ---@param content_height number Total number of lines in content

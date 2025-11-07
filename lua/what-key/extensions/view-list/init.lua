@@ -69,7 +69,7 @@ end
 local function render_title(title)
   if title and title.lines and title.lines[1] then
     vim.api.nvim_win_set_config(state.win, {
-      title = title.lines[1],
+      title = { { title.lines[1], "WhatKeyFloatTitle" } },
       title_pos = "left", -- Left-aligned since we manually center content within the string
     })
   end

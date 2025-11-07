@@ -29,6 +29,9 @@ function M.setup()
       end
     end
   end
+
+  -- Set FloatTitle to have transparent background (inherits from Normal)
+  vim.api.nvim_set_hl(0, "WhatKeyFloatTitle", { bg = "NONE", default = true })
 end
 
 return M

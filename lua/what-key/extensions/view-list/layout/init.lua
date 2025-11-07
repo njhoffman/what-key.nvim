@@ -44,8 +44,14 @@ function Layout:make_title()
   -- Get window width for layout
   local win_width = vim.api.nvim_win_get_width(state_module.win)
 
-  -- Reserve space for scrollbar padding on the right (1 char)
-  local usable_width = win_width - 1
+  -- Check if window has a border (title rendered in border, so width is reduced)
+  local has_border = Config.options.window.border ~= "none"
+  local border_width = has_border and 2 or 0  -- Left and right border characters
+
+  -- Calculate usable width for title
+  -- If border: win_width - 2 (for border chars) - 2 (padding for alignment)
+  -- No border: win_width - 1 (for scrollbar padding)
+  local usable_width = win_width - border_width - 2
 
   -- Left section: mode and keys
   local mode_str = string.format("(%s)", view_state.mode or "n")
@@ -86,12 +92,25 @@ function Layout:make_title()
   title_line = title_line .. string.rep(" ", space_to_center)
   title_line = title_line .. center
 
-  -- Calculate remaining space and ensure we fill to win_width
+  -- Calculate remaining space and ensure we fill to usable_width
   local current_width = vim.fn.strwidth(title_line)
-  local remaining = win_width - current_width - right_w
+  local remaining = usable_width - current_width - right_w
+
+  -- Ensure remaining space is non-negative
+  if remaining < 0 then
+    -- Title is too long, need to abbreviate center more
+    local needed_reduction = -remaining
+    local new_center_width = center_w - needed_reduction - 1  -- -1 for ellipsis
+    center = vim.fn.strcharpart(center, 0, new_center_width) .. (Config.options.icons.ellipsis or "…")
+    center_w = vim.fn.strwidth(center)
+    -- Recalculate
+    title_line = left .. string.rep(" ", space_to_center) .. center
+    current_width = vim.fn.strwidth(title_line)
+    remaining = usable_width - current_width - right_w
+  end
 
   -- Add spacing from center to right
-  title_line = title_line .. string.rep(" ", remaining)
+  title_line = title_line .. string.rep(" ", math.max(0, remaining))
   title_line = title_line .. right
 
   -- Set as single line (window titles don't support highlights)

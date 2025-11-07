@@ -22,24 +22,23 @@ function M.render(win, buf, content_height)
     return
   end
 
-  -- Calculate scrollbar dimensions
+  -- Calculate scrollbar dimensions (thumb size based on visible/total ratio)
   local scrollbar_height = math.max(1, math.floor(visible_height * visible_height / content_height))
 
-  -- Get the window's view position (topline)
-  local view = vim.api.nvim_win_call(win, vim.fn.winsaveview)
-  local topline = view.topline or 1
+  -- Get cursor position in the full list context
+  local cursor_pos = vim.api.nvim_win_get_cursor(win)[1]
 
-  -- Calculate scrollbar position based on window view position
-  -- When viewing from line 1, scrollbar should be at position 0
-  -- When viewing the last page, scrollbar should be at bottom
-  local max_topline = math.max(1, content_height - visible_height + 1)
-  local scroll_range = max_topline - 1  -- Range of topline movement (1 to max_topline)
-  local scrollbar_range = visible_height - scrollbar_height  -- Available space for scrollbar movement
-
+  -- Calculate scrollbar position based on cursor position in full list
+  -- cursor_pos ranges from 1 to content_height
+  -- scrollbar_pos ranges from 0 to (visible_height - scrollbar_height)
   local scroll_progress = 0
-  if scroll_range > 0 then
-    scroll_progress = (topline - 1) / scroll_range
+  if content_height > 1 then
+    -- When cursor is at line 1: progress = 0
+    -- When cursor is at last line: progress = 1
+    scroll_progress = (cursor_pos - 1) / (content_height - 1)
   end
+
+  local scrollbar_range = visible_height - scrollbar_height
   local scrollbar_pos = math.floor(scroll_progress * scrollbar_range + 0.5)  -- Round to nearest
 
   -- Clamp to valid range

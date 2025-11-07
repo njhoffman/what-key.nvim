@@ -134,19 +134,28 @@ local render_label = function(item, dim)
   -- vim.dbglog("label", item.key, item.keys.notation, item.prefix)
   local label = item.label
   local ellipsis = Config.options.icons.ellipsis
-  if Text.len(label) > dim.max_label_width then
-    label = vim.fn.strcharpart(label, 0, dim.max_label_width - 1) .. ellipsis
-  end
-
   local children = item.child_count or nil
   local hl = item.type == "operator" and "Operator" or item.group and "Group" or "Desc"
+
   if children then
     hl = item.type == "operator" and "Operator" or item.group and "Group" or "Multi"
-    -- Calculate padding to right-align: label + padding + " +" + children = max_label_width
-    -- padding = max_label_width - len(label) - len(" +") - len(children)
     local children_str = tostring(children)
-    local padding = dim.max_label_width - Text.len(label) - 2 - #children_str  -- -2 for " +"
-    label = label .. string.rep(" ", padding) .. " +" .. children_str
+    local children_suffix = " +" .. children_str
+    local max_label_len = dim.max_label_width - #children_suffix
+
+    -- Truncate label if needed, leaving room for children count
+    if Text.len(label) > max_label_len then
+      label = vim.fn.strcharpart(label, 0, max_label_len - Text.len(ellipsis)) .. ellipsis
+    end
+
+    -- Calculate padding to right-align: label + padding + " +" + children = max_label_width
+    local padding = max_label_len - Text.len(label)
+    label = label .. string.rep(" ", padding) .. children_suffix
+  else
+    -- No children: just truncate if needed
+    if Text.len(label) > dim.max_label_width then
+      label = vim.fn.strcharpart(label, 0, dim.max_label_width - Text.len(ellipsis)) .. ellipsis
+    end
   end
 
   return label, hl

@@ -1,0 +1,18 @@
+{
+  "name": "what-key.nvim",
+  "version": "0.2.0",
+  "description": "Displays a popup with possible key bindings of the command you started typing",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/njhoffman/what-key.nvim"
+  },
+  "keywords": [
+    "neovim",
+    "plugin",
+    "keybindings",
+    "which-key",
+    "lua"
+  ],
+  "author": "Nicholas Hoffman",
+  "license": "MIT"
+}

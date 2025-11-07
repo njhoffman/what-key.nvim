@@ -347,6 +347,33 @@ When enabled, this plugin hooks into `z=` and replaces the full-screen spelling 
 
 ![image](https://user-images.githubusercontent.com/292349/118102022-1c361880-b38d-11eb-8e82-79ad266d9bb8.png)
 
+## 🧪 Development & Testing
+
+This plugin includes a comprehensive test suite using [Plenary.nvim](https://github.com/nvim-lua/plenary.nvim).
+
+### Running Tests
+
+```bash
+# Run all tests
+nvim --headless -u tests/init.lua \
+  -c "PlenaryBustedDirectory tests/ {minimal_init = 'tests/init.lua', sequential = true}"
+
+# Run a specific test file
+nvim --headless -u tests/init.lua -c "PlenaryBustedFile tests/tree_spec.lua"
+```
+
+See [tests/README.md](tests/README.md) for more information on writing and running tests.
+
+### Code Quality
+
+```bash
+# Format code
+stylua lua/ plugin/
+
+# Lint code
+selene lua/
+```
+
 ## 🎨 Colors
 
 The table below shows all the highlight groups defined for **WhichKey** with their default link.

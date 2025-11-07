@@ -2,8 +2,15 @@
 
 Create new highlights for buffer local keys, by default use the same color as the default keymap highlight.  
 
-Resize the panel with animation when a new list is to be shown after a keypress, create  a new config options for
-minimum width, maximium width, and maximum height of the panel as well as customizing the animation.
+Resize config options to add:
+- minimum width of the panel
+- maximum width of the panel
+- maximum height of the panel
+- animation options for opening and resizing the panel
+- whether to resize the panel when a subsequent list is to be shown (after displayed the first time)
+
+Create functionality for this, if they don't select to have the panel resized between lists then ensure that the right
+aligned parts like the group count are all the way to the right
 
 Add an optional scrollbar to the panel and make it reactive to scrolling.  Create highlights for the scrollbar.
 

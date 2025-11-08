@@ -39,6 +39,21 @@ local function render_list(text)
 
   animate_height(state.win, height)
 
+  -- Resize window width if resize_dynamic is enabled
+  if Config.options.window.resize_dynamic and text.dimensions then
+    local needed_width = text.dimensions.needed_width
+    -- Apply bounds from layout config
+    if needed_width < bounds.width.min then
+      needed_width = bounds.width.min
+    end
+    if needed_width > bounds.width.max then
+      needed_width = bounds.width.max
+    end
+
+    -- Update window width
+    vim.api.nvim_win_set_width(state.win, needed_width)
+  end
+
   if view_utils.is_valid(state.buf, state.win) then
     vim.api.nvim_buf_clear_namespace(state.buf, Config.namespace, 0, -1)
   end

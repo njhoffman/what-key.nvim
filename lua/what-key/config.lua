@@ -137,8 +137,7 @@ local defaults = {
     -- Resize behavior
     resize_dynamic = true, -- resize panel when showing subsequent lists (when false, alignment is always preserved)
     -- Scrollbar configuration
-    scrollbar_enabled = true, -- show scrollbar when content exceeds height
-    scrollbar_position = "right", -- "right" or "left"
+    scrollbar_enabled = true, -- show scrollbar when content exceeds height (always positioned right)
   },
   layout = {
     height = { min = 4, max = 25 }, -- min and max height of the columns

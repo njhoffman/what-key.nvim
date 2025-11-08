@@ -33,7 +33,7 @@ local page = function(up)
   local height = vim.api.nvim_win_get_height(state.win)
   local cursor = vim.api.nvim_win_get_cursor(state.win)
   local delta = math.floor(height / 3)
-  -- vim.api.nvim_set_option_value("scrolloff", height, { win = state.win })
+  -- vim.api.nvim_set_option_value("scrolloff", "999", { win = state.win })
 
   if up then
     cursor[1] = math.max(cursor[1] - delta, 1)
@@ -141,7 +141,7 @@ function M.show()
   if vim.fn.hlexists("FloatBorder") == 1 then
     winhl = winhl .. ",FloatBorder:WhatKeyBorder"
   end
-  vim.api.nvim_set_option_value("scrolloff", 1, { win = state.win })
+  vim.api.nvim_set_option_value("scrolloff", 999, { win = state.win })
   vim.api.nvim_set_option_value("winhighlight", winhl, { win = state.win })
   vim.api.nvim_set_option_value("foldmethod", "manual", { win = state.win })
   vim.api.nvim_set_option_value("winblend", Config.options.window.winblend, { win = state.win })

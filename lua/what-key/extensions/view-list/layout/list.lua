@@ -90,15 +90,22 @@ local get_dimensions = function(self)
     end
   end
 
+  -- Calculate needed window width for dynamic resizing
+  local pad_left = Config.options.window.padding[4]
+  local pad_right = Config.options.window.padding[2]
+  local needed_width = column_width * columns_used + pad_left + pad_right
+
   return {
     offset_x = offset_x,
     height = height,
     columns = columns,
+    columns_used = columns_used,
     max_width = max_width,
     max_value_width = max_value_width,
     max_label_width = max_label_width - 1,
     max_key_width = max_key_width,
     column_width = column_width,
+    needed_width = needed_width,  -- Width needed to fit content
   }
 end
 
@@ -222,6 +229,9 @@ local render_list = function(self)
   for _ = 1, pad.top, 1 do
     self.text:nl()
   end
+
+  -- Attach dimensions for window resizing
+  self.text.dimensions = dim
 
   return self.text
 end

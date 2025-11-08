@@ -78,6 +78,8 @@ local child_fields = mapper_utils.lookup({
   "unique",
 })
 
+vim.dbglog("child_fields", child_fields)
+
 -- child_count = 14,
 -- group = "multi",
 -- key = "t",
@@ -232,8 +234,8 @@ function M._parse_mapping(mapping)
     mapping.noremap = false
   end
 
-  mapping.buf = mapping.buffer
-  mapping.buffer = nil
+  -- mapping.buf = mapping.buffer
+  -- mapping.buffer = nil
 
   -- mapping.mode = mapping.mode or 'n'
   mapping.label = mapping.name or mapping.label or mapping.desc

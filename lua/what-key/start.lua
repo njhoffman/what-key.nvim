@@ -21,11 +21,11 @@ function M.start(keys, opts)
   opts.mode = opts.mode or Util.get_mode()
   opts._start_type = opts._start_type and opts._start_type or "key:" .. keys .. ":" .. opts.mode
   opts._start_time = vim.fn.reltime()
-  -- Logger.log_counts()
+  Logger.log_counts()
   Mapper.get_mappings(opts.mode, keys, opts.buf)
   --  update only trees related to buf
   Keys.update(opts.buf)
-  -- Logger.log_counts()
+  Logger.log_counts()
   -- start key monitoring loop
   require("what-key.view").on_keys(keys, opts)
 end

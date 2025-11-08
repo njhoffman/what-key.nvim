@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(git describe:*)",
-      "Bash(git commit -m \"$(cat <<''EOF''\n📝 docs: add v0.2.0 release documentation\n\n- Create package.json with version 0.2.0\n- Add comprehensive CHANGELOG.md documenting all changes\n- Update README.md with Development & Testing section\n- Document test running and code quality commands\n\nChanges in v0.2.0:\n- Modernized Neovim API usage (removed deprecated functions)\n- Added comprehensive test suite with Plenary.nvim\n- Removed unused code and cleaned up codebase\n- Enhanced maintainability and code quality\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
+      "Bash(git commit -m \"$(cat <<''EOF''\n📝 docs: add v0.2.0 release documentation\n\n- Create package.json with version 0.2.0\n- Add comprehensive CHANGELOG.md documenting all changes\n- Update README.md with Development & Testing section\n- Document test running and code quality commands\n\nChanges in v0.2.0:\n- Modernized Neovim API usage (removed deprecated functions)\n- Added comprehensive test suite with Plenary.nvim\n- Removed unused code and cleaned up codebase\n- Enhanced maintainability and code quality\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git tag:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []

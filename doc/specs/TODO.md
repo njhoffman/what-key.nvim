@@ -1,23 +1,3 @@
-### Misc UI Updates
-
-Create new highlights for buffer local keys, by default use the same color as the default keymap highlight.  
-
-Resize config options to add:
-- minimum width of the panel
-- maximum width of the panel
-- maximum height of the panel
-- animation options for opening and resizing the panel
-- whether to resize the panel when a subsequent list is to be shown (after displayed the first time)
-
-Create functionality for this, if they don't select to have the panel resized between lists then ensure that the right
-aligned parts like the group count are all the way to the right
-
-Add an optional scrollbar to the panel and make it reactive to scrolling.  Create highlights for the scrollbar.
-
-Improve the footer display by centering it and abbreviating key names to fit the panel width.  Make the mode, dividers,
-and key names different highlights.  For the top header, the current keymap name in the center, in the
-left just show the current mode and typed keys, on the right show what item is currently selected out of the total i.e.
-(5/37).  
 
 ### Mode specific highlighting
 

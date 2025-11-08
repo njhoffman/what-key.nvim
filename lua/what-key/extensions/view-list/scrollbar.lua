@@ -80,11 +80,7 @@ function M.render(win, buf, content_height)
   -- Clamp to valid range
   scrollbar_pos = math.max(0, math.min(scrollbar_pos, scrollbar_range))
 
-  -- Get window width for positioning
-  local win_width = vim.api.nvim_win_get_width(win)
-  local position = Config.options.window.scrollbar_position or "right"
-
-  -- Render scrollbar
+  -- Render scrollbar (always right-aligned)
   for i = 0, visible_height - 1 do
     local is_thumb = i >= scrollbar_pos and i < scrollbar_pos + scrollbar_height
 
@@ -93,21 +89,12 @@ function M.render(win, buf, content_height)
       local char = "█"
       local hl = "WhatKeyScrollbarThumb"
 
-      if position == "right" then
-        -- Right-aligned scrollbar using virtual text
-        vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
-          virt_text = { { char, hl } },
-          virt_text_pos = "right_align",
-          priority = 100,
-        })
-      else
-        -- Left-aligned scrollbar
-        vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
-          virt_text = { { char, hl } },
-          virt_text_pos = "overlay",
-          priority = 100,
-        })
-      end
+      -- Right-aligned scrollbar using virtual text
+      vim.api.nvim_buf_set_extmark(buf, ns, i, 0, {
+        virt_text = { { char, hl } },
+        virt_text_pos = "right_align",
+        priority = 100,
+      })
     end
   end
 end

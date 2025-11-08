@@ -5,31 +5,35 @@ local M = {}
 --[[
 SCROLLBAR BEHAVIOR AND TESTING:
 
-The scrollbar tracks the cursor position relative to the FULL list, not just the visible window.
+The scrollbar tracks the window's view position relative to the FULL list.
+This accounts for scrolloff which causes the window to shift while cursor stays centered.
 
 Expected behavior:
 1. Thumb size: Represents the ratio of visible lines to total lines
    - Formula: thumb_height = floor(visible_height * visible_height / content_height)
    - Example: 10 visible, 100 total → thumb = floor(10 * 10 / 100) = 1 line
 
-2. Thumb position: Based on cursor position in full list
-   - When cursor at line 1: thumb at top (position 0)
-   - When cursor at line N (last): thumb at bottom (position = visible_height - thumb_height)
-   - Formula: progress = (cursor_pos - 1) / (content_height - 1)
+2. Thumb position: Based on window's topline (first visible line)
+   - When topline = 1: thumb at top (position 0)
+   - When topline = max: thumb at bottom (position = visible_height - thumb_height)
+   - Formula: max_topline = content_height - visible_height + 1
+             progress = (topline - 1) / (max_topline - 1)
              position = floor(progress * (visible_height - thumb_height) + 0.5)
 
+This correctly handles scrolloff behavior:
+- When cursor moves but topline doesn't change → scrollbar stays in place
+- When window shifts (topline changes) → scrollbar moves accordingly
+
 HOW TO TEST:
-1. Open a what-key menu with many items (>20 items, >10 visible lines)
-2. Move cursor to first item (line 1)
-   - Scrollbar thumb should be at the top
-3. Move cursor to last item (line N)
-   - Scrollbar thumb should be at the bottom
-4. Move cursor to middle item (line N/2)
-   - Scrollbar thumb should be roughly in the middle
+1. Set scrolloff to large value (e.g., :set scrolloff=5)
+2. Open what-key menu with many items (>20 items, >10 visible lines)
+3. Move cursor to first item → window shows lines 1-N, scrollbar at top
+4. Move cursor down to middle → window shifts, scrollbar moves down
+5. Move cursor to last item → window shows lines (total-N+1) to total, scrollbar at bottom
 
 Debug: To see scrollbar calculations, add this before line "for i = 0":
-  print(string.format("Scrollbar: cursor=%d/%d, thumb_size=%d, thumb_pos=%d/%d",
-    cursor_pos, content_height, scrollbar_height, scrollbar_pos, scrollbar_range))
+  print(string.format("Scrollbar: topline=%d, max=%d, thumb_size=%d, thumb_pos=%d/%d",
+    topline, max_topline, scrollbar_height, scrollbar_pos, scrollbar_range))
 --]]
 
 ---@param win number Window handle
@@ -55,17 +59,19 @@ function M.render(win, buf, content_height)
   -- Calculate scrollbar dimensions (thumb size based on visible/total ratio)
   local scrollbar_height = math.max(1, math.floor(visible_height * visible_height / content_height))
 
-  -- Get cursor position in the full list context
-  local cursor_pos = vim.api.nvim_win_get_cursor(win)[1]
+  -- Get window's topline (first visible line) - this accounts for scrolloff
+  local view = vim.api.nvim_win_call(win, vim.fn.winsaveview)
+  local topline = view.topline or 1
 
-  -- Calculate scrollbar position based on cursor position in full list
-  -- cursor_pos ranges from 1 to content_height
+  -- Calculate scrollbar position based on window's view position
+  -- topline ranges from 1 to (content_height - visible_height + 1)
   -- scrollbar_pos ranges from 0 to (visible_height - scrollbar_height)
+  local max_topline = math.max(1, content_height - visible_height + 1)
   local scroll_progress = 0
-  if content_height > 1 then
-    -- When cursor is at line 1: progress = 0
-    -- When cursor is at last line: progress = 1
-    scroll_progress = (cursor_pos - 1) / (content_height - 1)
+  if max_topline > 1 then
+    -- When topline is at 1 (viewing from top): progress = 0
+    -- When topline is at max (viewing bottom): progress = 1
+    scroll_progress = (topline - 1) / (max_topline - 1)
   end
 
   local scrollbar_range = visible_height - scrollbar_height

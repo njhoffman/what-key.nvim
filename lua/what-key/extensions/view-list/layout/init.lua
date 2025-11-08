@@ -53,20 +53,22 @@ function Layout:make_title()
   -- No border: win_width - 1 (for scrollbar padding)
   local usable_width = win_width - border_width - 2
 
-  -- Left section: mode and keys
+  -- Left section: mode with dashes (e.g., "─(n)──────────")
   local mode_str = string.format("(%s)", view_state.mode or "n")
   local keys_str = view_state.keys or ""
-  local left = mode_str .. " " .. keys_str
 
-  -- Center section: keymap name
-  local center = self.results.mapping and self.results.mapping.label or ""
+  -- Center section: keymap name (blank if no keys pressed yet)
+  local center = ""
+  if keys_str and keys_str ~= "" then
+    center = self.results.mapping and self.results.mapping.label or ""
+  end
   -- Abbreviate if too long (max 40% of usable width)
   local max_center_width = math.floor(usable_width * 0.4)
   if vim.fn.strwidth(center) > max_center_width then
     center = center:sub(1, max_center_width - 1) .. (Config.options.icons.ellipsis or "…")
   end
 
-  -- Right section: selection counter
+  -- Right section: just selection counter (no mode)
   local cursor_row = 1
   if state_module.win and vim.api.nvim_win_is_valid(state_module.win) then
     cursor_row = vim.api.nvim_win_get_cursor(state_module.win)[1]
@@ -75,43 +77,43 @@ function Layout:make_title()
   local right = string.format("(%d/%d)", cursor_row, total_items)
 
   -- Calculate widths
-  local left_w = vim.fn.strwidth(left)
+  local mode_w = vim.fn.strwidth(mode_str)
   local center_w = vim.fn.strwidth(center)
   local right_w = vim.fn.strwidth(right)
 
-  -- Build title line ensuring it fills exactly win_width
-  local title_line = left
+  -- Build title line with border dashes: ─(n)──────── center ────────(5/155)
+  local title_line = ""
 
-  -- Calculate ideal center position (centered in usable width)
-  local ideal_center_start = math.floor((usable_width - center_w) / 2)
-  -- But don't overlap with left section
-  local center_start = math.max(left_w + 1, ideal_center_start)
+  if center_w > 0 then
+    -- When center has content, add spaces around it
+    -- Pattern: ─(n)────── <space> center <space> ────(5/155)
+    local center_with_spaces = " " .. center .. " "
+    local center_total_w = vim.fn.strwidth(center_with_spaces)
 
-  -- Add spacing from left to center
-  local space_to_center = center_start - left_w
-  title_line = title_line .. string.rep(" ", space_to_center)
-  title_line = title_line .. center
+    -- Calculate ideal center position
+    local ideal_center_start = math.floor((usable_width - center_total_w) / 2)
 
-  -- Calculate remaining space and ensure we fill to usable_width
-  local current_width = vim.fn.strwidth(title_line)
-  local remaining = usable_width - current_width - right_w
+    -- Left dashes: ─(n)──────
+    local left_dash_count = ideal_center_start - 1 - mode_w  -- -1 for leading dash
+    if left_dash_count < 0 then left_dash_count = 0 end
+    title_line = "─" .. mode_str .. string.rep("─", left_dash_count)
 
-  -- Ensure remaining space is non-negative
-  if remaining < 0 then
-    -- Title is too long, need to abbreviate center more
-    local needed_reduction = -remaining
-    local new_center_width = center_w - needed_reduction - 1  -- -1 for ellipsis
-    center = vim.fn.strcharpart(center, 0, new_center_width) .. (Config.options.icons.ellipsis or "…")
-    center_w = vim.fn.strwidth(center)
-    -- Recalculate
-    title_line = left .. string.rep(" ", space_to_center) .. center
-    current_width = vim.fn.strwidth(title_line)
-    remaining = usable_width - current_width - right_w
+    -- Center with spaces
+    title_line = title_line .. center_with_spaces
+
+    -- Right dashes: ────(5/155)
+    local current_w = vim.fn.strwidth(title_line)
+    local right_dash_count = usable_width - current_w - right_w
+    if right_dash_count < 0 then right_dash_count = 0 end
+    title_line = title_line .. string.rep("─", right_dash_count) .. right
+  else
+    -- No center content: ─(n)─────────────────(5/155)
+    local left_part = "─" .. mode_str
+    local left_w = vim.fn.strwidth(left_part)
+    local dash_count = usable_width - left_w - right_w
+    if dash_count < 0 then dash_count = 0 end
+    title_line = left_part .. string.rep("─", dash_count) .. right
   end
-
-  -- Add spacing from center to right
-  title_line = title_line .. string.rep(" ", math.max(0, remaining))
-  title_line = title_line .. right
 
   -- Set as single line (window titles don't support highlights)
   self.title:set(1, 1, title_line, "Mode")

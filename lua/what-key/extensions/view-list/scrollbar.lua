@@ -75,7 +75,7 @@ function M.render(win, buf, content_height)
   end
 
   local scrollbar_range = visible_height - scrollbar_height
-  local scrollbar_pos = math.floor(scroll_progress * scrollbar_range + 0.5)  -- Round to nearest
+  local scrollbar_pos = math.floor(scroll_progress * scrollbar_range + 0.5) -- Round to nearest
 
   -- Clamp to valid range
   scrollbar_pos = math.max(0, math.min(scrollbar_pos, scrollbar_range))

@@ -46,7 +46,7 @@ function Layout:make_title()
 
   -- Check if window has a border (title rendered in border, so width is reduced)
   local has_border = Config.options.window.border ~= "none"
-  local border_width = has_border and 2 or 0  -- Left and right border characters
+  local border_width = has_border and 2 or 0 -- Left and right border characters
 
   -- Calculate usable width for title
   -- If border: win_width - 2 (for border chars) - 2 (padding for alignment)
@@ -94,8 +94,10 @@ function Layout:make_title()
     local ideal_center_start = math.floor((usable_width - center_total_w) / 2)
 
     -- Left dashes: ─(n)──────
-    local left_dash_count = ideal_center_start - 1 - mode_w  -- -1 for leading dash
-    if left_dash_count < 0 then left_dash_count = 0 end
+    local left_dash_count = ideal_center_start - 1 - mode_w -- -1 for leading dash
+    if left_dash_count < 0 then
+      left_dash_count = 0
+    end
     title_line = "─" .. mode_str .. string.rep("─", left_dash_count)
 
     -- Center with spaces
@@ -104,14 +106,18 @@ function Layout:make_title()
     -- Right dashes: ────(5/155)
     local current_w = vim.fn.strwidth(title_line)
     local right_dash_count = usable_width - current_w - right_w
-    if right_dash_count < 0 then right_dash_count = 0 end
+    if right_dash_count < 0 then
+      right_dash_count = 0
+    end
     title_line = title_line .. string.rep("─", right_dash_count) .. right
   else
     -- No center content: ─(n)─────────────────(5/155)
     local left_part = "─" .. mode_str
     local left_w = vim.fn.strwidth(left_part)
     local dash_count = usable_width - left_w - right_w
-    if dash_count < 0 then dash_count = 0 end
+    if dash_count < 0 then
+      dash_count = 0
+    end
     title_line = left_part .. string.rep("─", dash_count) .. right
   end
 

@@ -105,7 +105,7 @@ local get_dimensions = function(self)
     max_label_width = max_label_width - 1,
     max_key_width = max_key_width,
     column_width = column_width,
-    needed_width = needed_width,  -- Width needed to fit content
+    needed_width = needed_width, -- Width needed to fit content
   }
 end
 
@@ -148,7 +148,7 @@ local render_label = function(item, dim)
     hl = item.type == "operator" and "Operator" or item.group and "Group" or "Multi"
     local children_str = tostring(children)
     -- Add 3 spaces before group count to position it next to scrollbar
-    local children_suffix = "   +" .. children_str  -- 3 spaces + "+" + count
+    local children_suffix = "   +" .. children_str -- 3 spaces + "+" + count
     local max_label_len = dim.max_label_width - #children_suffix
 
     -- Truncate label if needed, leaving room for children count

@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-10-19
+
+### Added
+- List view UI enhancements: redesigned header with mode, centered title and item count, right-aligned groups
+- Custom scrollbar for the list view that tracks scrolling, with header updates on scroll
+- `lua/what-key/health.lua` so `:checkhealth what-key` uses Neovim's Lua health discovery
+- Tests for `add()` v2 spec translation, multi-mode registration and the health check
+
+### Changed
+- `:checkhealth what_key` is now `:checkhealth what-key`
+
+### Fixed
+- `add()` crashed when a mapping had no `icon` or `desc`, only queued the last mapping, and dropped `rhs`, `group` and keymap options
+- `register()` with a list of modes shared one opts table, so every queued entry got the last mode
+- Health check called an undefined `update_keymaps` and the removed `health#report_warn`
+- Header transparency, border gaps, group alignment and scrollbar sync in the list view
+- Removed hard dependencies on `vim.dbglog` and nvim-scrollview in the startup and list view paths
+- Flaky performance tests and an incorrect `Tree:path()` test expectation
+
+### Removed
+- `autoload/health/what_key.vim` (replaced by `lua/what-key/health.lua`)
+
 ## [0.2.0] - 2025-01-XX
 
 ### Added

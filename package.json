@@ -1,6 +1,6 @@
 {
   "name": "what-key.nvim",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Displays a popup with possible key bindings of the command you started typing",
   "repository": {
     "type": "git",

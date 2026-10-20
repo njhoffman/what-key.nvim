@@ -23,7 +23,7 @@ selene lua/
 nvim --headless -u tests/init.lua -c "PlenaryBustedDirectory tests/ {minimal_init = 'tests/init.lua', sequential = true}"
 
 # Check plugin health
-nvim -c "checkhealth what_key"
+nvim -c "checkhealth what-key"
 ```
 
 ### Development Workflow

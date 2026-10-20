@@ -102,7 +102,7 @@ PACKER <HTTPS://GITHUB.COM/WBTHOMASON/PACKER.NVIM> ~
 
 
 
-  🚑 You can run `:checkhealth what_key` to see if there’s any conflicting
+  🚑 You can run `:checkhealth what-key` to see if there’s any conflicting
   keymaps that will prevent triggering **WhatKey**
 
 

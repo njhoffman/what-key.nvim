@@ -78,8 +78,6 @@ local child_fields = mapper_utils.lookup({
   "unique",
 })
 
-vim.dbglog("child_fields", child_fields)
-
 -- child_count = 14,
 -- group = "multi",
 -- key = "t",

@@ -3,9 +3,10 @@ local state = require("what-key.keys.state")
 local M = {}
 
 function M.check_health()
+  local Mapper = require("what-key.mapper")
   vim.health.start("WhatKey: checking conflicting keymaps")
   for _, tree in pairs(state.mappings) do
-    M.update_keymaps(tree.mode, tree.buf)
+    Mapper.update_keymaps(tree.mode, tree.buf)
     tree.tree:walk( ---@param node Node
       function(node)
         local count = 0
@@ -16,7 +17,7 @@ function M.check_health()
         local auto_prefix = not node.mapping or (node.mapping.group == true and not node.mapping.cmd)
         if node.prefix_i ~= "" and count > 0 and not auto_prefix then
           local msg = ("conflicting keymap exists for mode **%q**, lhs: **%q**"):format(tree.mode, node.mapping.prefix)
-          vim.fn["health#report_warn"](msg)
+          vim.health.warn(msg)
           local cmd = node.mapping.cmd or " "
           vim.health.info(("rhs: `%s`"):format(cmd))
         end

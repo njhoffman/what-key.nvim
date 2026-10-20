@@ -48,8 +48,7 @@ function M.register(mappings, opts)
   else
     local modes = type(opts.mode) == "string" and { opts.mode } or opts.mode
     for _, mode in pairs(modes) do
-      opts.mode = mode
-      table.insert(state.queue, { mappings, opts })
+      table.insert(state.queue, { mappings, vim.tbl_extend("force", opts, { mode = mode }) })
     end
   end
   schedule_load()
@@ -63,32 +62,71 @@ function M.register(mappings, opts)
   -- M.add(mappings, { version = 1 })
 end
 
---- Add mappings to What-key
+-- v2 spec fields passed through to the v1 register format
+local v2_fields = {
+  "buffer",
+  "cond",
+  "expr",
+  "noremap",
+  "nowait",
+  "plugin",
+  "preset",
+  "remap",
+  "replace_keycodes",
+  "script",
+  "silent",
+  "unique",
+}
+
+--- Add mappings to What-key using the v2 list spec
+--- add({ { "<leader>f", group = "file" }, { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find File" } })
 ---@param mappings wk.Spec
 ---@param opts? wk.Parse
-local added = {}
 function M.add(mappings, opts)
-  local to_add = {}
+  opts = opts or {}
   for _, mapping in ipairs(mappings) do
     local lhs = mapping[1]
-    local icon = type(mapping.icon) == "function" and mapping.icon().icon
-      or type(mapping.icon) == "string" and mapping.icon
-    local desc = type(mapping.desc) == "function" and mapping.desc() or type(mapping.desc) == "string" and mapping.desc
-    desc = icon .. " " .. desc
-    to_add[1] = { [lhs] = { desc } }
-    to_add[2] = { desc = mapping.desc, icon = mapping.icon, mode = mapping.mode }
+    local rhs = mapping[2]
+    local desc = type(mapping.desc) == "function" and mapping.desc() or mapping.desc
+    local icon = mapping.icon
+    if type(icon) == "function" then
+      icon = icon()
+    end
+    if type(icon) == "table" then
+      icon = icon.icon
+    end
+
+    local spec = {}
+    if mapping.group then
+      spec.name = type(mapping.group) == "function" and mapping.group() or mapping.group
+    end
+    if rhs ~= nil then
+      spec[1] = rhs
+      spec[2] = desc or ""
+    elseif desc then
+      spec[1] = desc
+    end
+    spec.icon = icon
+    for _, field in ipairs(v2_fields) do
+      if mapping[field] ~= nil then
+        spec[field] = mapping[field]
+      end
+    end
+
+    if type(lhs) ~= "string" then
+      Logger.info("Invalid lhs passed to add: " .. vim.inspect(mapping))
+    elseif rhs == nil and not desc and not spec.name then
+      Logger.info("Nothing to register for " .. lhs .. ": " .. vim.inspect(mapping))
+    else
+      M.register({ [lhs] = spec }, { mode = mapping.mode or opts.mode or "n" })
+    end
   end
-  table.insert(state.queue, to_add)
-  table.insert(added, to_add)
-  schedule_load()
-  -- table.insert(state.queue, { mappings, opts })
-  -- table.insert(state.queue, { spec = mappings, opts = opts })
 end
 
 -- Load mappings and update only once
 function M.load(vim_enter)
   if state.loaded then
-    vim.dbglog("already laoded", #state.queue)
+    Logger.debug("already loaded", #state.queue)
     aucommands.register_queue()
     return
     -- else

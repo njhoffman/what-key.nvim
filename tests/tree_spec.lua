@@ -125,8 +125,9 @@ describe("what-key.tree", function()
       local path = tree:path(path_abc)
 
       assert.is_table(path)
-      -- Path should include root, a, ab, abc (4 nodes)
-      assert.equal(4, #path)
+      -- Path excludes root: a, ab, abc (one node per key, indexed by key position)
+      assert.equal(3, #path)
+      assert.equal(path_abc, path[3].prefix_i)
     end)
 
     it("should return empty table for non-existent path", function()

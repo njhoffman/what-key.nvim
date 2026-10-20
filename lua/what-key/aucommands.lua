@@ -49,7 +49,7 @@ local load_buffer_mappings = function(buf)
   register_queue(buf)
   local mode = Util.get_mode()
   local map_group = Mapper.get_mappings(mode, "", buf)
-  vim.dbglog("load buffer: " .. buf, map_group)
+  -- vim.dbglog("load buffer: " .. buf, map_group)
   Keys.update(buf)
 end
 
@@ -57,7 +57,7 @@ local unload_buffer_mappings = function(buf)
   if state.buffers[buf] then
     local mode = Util.get_mode()
     local map_group = Mapper.get_mappings(mode, "", buf)
-    vim.dbglog("unload buffer: " .. buf, map_group)
+    -- vim.dbglog("unload buffer: " .. buf, map_group)
     Keys.update(buf)
     state.buffers[buf] = nil
   end

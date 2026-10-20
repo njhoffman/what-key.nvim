@@ -20,14 +20,14 @@ describe("what-key performance", function()
       local key = "<leader>ff"
 
       -- First call
-      local start1 = vim.loop.hrtime()
+      local start1 = vim.uv.hrtime()
       local result1 = util.parse_keys(key)
-      local time1 = (vim.loop.hrtime() - start1) / 1000000 -- Convert to ms
+      local time1 = (vim.uv.hrtime() - start1) / 1000000 -- Convert to ms
 
       -- Second call (should be cached)
-      local start2 = vim.loop.hrtime()
+      local start2 = vim.uv.hrtime()
       local result2 = util.parse_keys(key)
-      local time2 = (vim.loop.hrtime() - start2) / 1000000
+      local time2 = (vim.uv.hrtime() - start2) / 1000000
 
       -- Verify same result
       assert.equal(result1, result2)
@@ -46,21 +46,24 @@ describe("what-key performance", function()
       end
 
       -- Parse all keys
-      local start = vim.loop.hrtime()
+      local start = vim.uv.hrtime()
       for _, key in ipairs(keys) do
         util.parse_keys(key)
       end
-      local time_first = (vim.loop.hrtime() - start) / 1000000
+      local time_first = (vim.uv.hrtime() - start) / 1000000
 
       -- Parse again (all cached)
-      start = vim.loop.hrtime()
+      start = vim.uv.hrtime()
       for _, key in ipairs(keys) do
         util.parse_keys(key)
       end
-      local time_cached = (vim.loop.hrtime() - start) / 1000000
+      local time_cached = (vim.uv.hrtime() - start) / 1000000
 
       -- Cached should be much faster
-      assert.is_true(time_cached < time_first / 3, string.format("Cache not efficient: %.3fms vs %.3fms", time_first, time_cached))
+      assert.is_true(
+        time_cached < time_first / 3,
+        string.format("Cache not efficient: %.3fms vs %.3fms", time_first, time_cached)
+      )
     end)
   end)
 
@@ -69,7 +72,7 @@ describe("what-key performance", function()
       local tree = Tree:new()
       local count = 1000
 
-      local start = vim.loop.hrtime()
+      local start = vim.uv.hrtime()
       for i = 1, count do
         local parsed = util.parse_keys(string.format("a%d", i))
         tree:add({
@@ -78,7 +81,7 @@ describe("what-key performance", function()
           cmd = "<cmd>echo '" .. i .. "'<cr>",
         })
       end
-      local time = (vim.loop.hrtime() - start) / 1000000
+      local time = (vim.uv.hrtime() - start) / 1000000
 
       -- Should take less than 100ms for 1000 items
       assert.is_true(time < 100, string.format("Tree add too slow: %.3fms for %d items", time, count))
@@ -97,12 +100,12 @@ describe("what-key performance", function()
       end
 
       -- Measure retrieval
-      local start = vim.loop.hrtime()
+      local start = vim.uv.hrtime()
       for i = 1, 100 do
         local parsed = util.parse_keys(string.format("t%d", i))
         tree:get(table.concat(parsed.internal))
       end
-      local time = (vim.loop.hrtime() - start) / 1000000
+      local time = (vim.uv.hrtime() - start) / 1000000
 
       -- Should be very fast (< 10ms for 100 lookups)
       assert.is_true(time < 10, string.format("Tree get too slow: %.3fms for 100 lookups", time))
@@ -122,11 +125,11 @@ describe("what-key performance", function()
 
       -- Measure walk
       local count = 0
-      local start = vim.loop.hrtime()
+      local start = vim.uv.hrtime()
       tree:walk(function()
         count = count + 1
       end)
-      local time = (vim.loop.hrtime() - start) / 1000000
+      local time = (vim.uv.hrtime() - start) / 1000000
 
       -- Should walk fast (< 20ms for 500+ nodes)
       assert.is_true(time < 20, string.format("Tree walk too slow: %.3fms for %d nodes", time, count))
@@ -143,9 +146,9 @@ describe("what-key performance", function()
         mappings[string.format("%d", i)] = { "<cmd>echo '" .. i .. "'<cr>", "Command " .. i }
       end
 
-      local start = vim.loop.hrtime()
-      what_key.register(mappings, { prefix = "<leader>" })
-      local time = (vim.loop.hrtime() - start) / 1000000
+      local start = vim.uv.hrtime()
+      what_key.register(mappings, { prefix = "<leader>", mode = "n" })
+      local time = (vim.uv.hrtime() - start) / 1000000
 
       -- Should register quickly (< 50ms for 100 mappings)
       assert.is_true(time < 50, string.format("Register too slow: %.3fms for 100 mappings", time))
@@ -158,18 +161,18 @@ describe("what-key performance", function()
         package.loaded["what-key"] = nil
         what_key = require("what-key")
 
-        local start = vim.loop.hrtime()
+        local start = vim.uv.hrtime()
         what_key.setup({})
         what_key.load()
-        times[i] = (vim.loop.hrtime() - start) / 1000000
+        times[i] = (vim.uv.hrtime() - start) / 1000000
       end
 
-      -- Setup should be consistent (no significant degradation)
-      local avg = (times[1] + times[2] + times[3]) / 3
-      for i, time in ipairs(times) do
+      -- Repeated setups should not degrade; the first run includes warmup so only later runs are checked
+      local limit = math.max(times[1] * 2, 5)
+      for i = 2, #times do
         assert.is_true(
-          time < avg * 1.5,
-          string.format("Setup #%d too slow: %.3fms vs avg %.3fms", i, time, avg)
+          times[i] < limit,
+          string.format("Setup #%d too slow: %.3fms vs limit %.3fms", i, times[i], limit)
         )
       end
     end)
@@ -196,10 +199,7 @@ describe("what-key performance", function()
 
       -- Memory increase should be reasonable (< 5MB for 1000 registrations)
       local mem_increase = mem_after - mem_before
-      assert.is_true(
-        mem_increase < 5000,
-        string.format("Memory increase too large: %.2f KB", mem_increase)
-      )
+      assert.is_true(mem_increase < 5000, string.format("Memory increase too large: %.2f KB", mem_increase))
     end)
   end)
 
@@ -208,28 +208,28 @@ describe("what-key performance", function()
       local metrics = {}
 
       -- Parse keys benchmark
-      local start = vim.loop.hrtime()
+      local start = vim.uv.hrtime()
       for i = 1, 10000 do
         util.parse_keys("<leader>f")
       end
-      metrics.parse_keys_10k = (vim.loop.hrtime() - start) / 1000000
+      metrics.parse_keys_10k = (vim.uv.hrtime() - start) / 1000000
 
       -- Tree add benchmark
       local tree = Tree:new()
-      start = vim.loop.hrtime()
+      start = vim.uv.hrtime()
       for i = 1, 1000 do
         local parsed = util.parse_keys(string.format("m%d", i))
         tree:add({ keys = parsed, label = "Test" })
       end
-      metrics.tree_add_1k = (vim.loop.hrtime() - start) / 1000000
+      metrics.tree_add_1k = (vim.uv.hrtime() - start) / 1000000
 
       -- Tree get benchmark
-      start = vim.loop.hrtime()
+      start = vim.uv.hrtime()
       for i = 1, 1000 do
         local parsed = util.parse_keys(string.format("m%d", i))
         tree:get(table.concat(parsed.internal))
       end
-      metrics.tree_get_1k = (vim.loop.hrtime() - start) / 1000000
+      metrics.tree_get_1k = (vim.uv.hrtime() - start) / 1000000
 
       -- Print results
       print("\n=== Performance Metrics ===")

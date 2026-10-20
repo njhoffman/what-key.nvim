@@ -107,6 +107,110 @@ describe("what-key integration", function()
         })
       end)
     end)
+
+    it("should queue every mapping translated to the v1 register format", function()
+      local state = require("what-key.state")
+      what_key.setup({})
+      state.queue = {}
+
+      local cb = function() end
+      what_key.add({
+        { "<leader>f", group = "file", icon = "F" },
+        { "<leader>ff", "<cmd>echo 'find'<cr>", desc = "Find File", silent = true },
+        {
+          "<leader>fc",
+          cb,
+          desc = function()
+            return "Callback"
+          end,
+          mode = "x",
+        },
+        { "<leader>fd", desc = "Desc only" },
+      })
+
+      assert.equal(4, #state.queue)
+      assert.same({ { ["<leader>f"] = { name = "file", icon = "F" } }, { mode = "n" } }, state.queue[1])
+      assert.same(
+        { { ["<leader>ff"] = { "<cmd>echo 'find'<cr>", "Find File", silent = true } }, { mode = "n" } },
+        state.queue[2]
+      )
+      assert.same({ { ["<leader>fc"] = { cb, "Callback" } }, { mode = "x" } }, state.queue[3])
+      assert.same({ { ["<leader>fd"] = { "Desc only" } }, { mode = "n" } }, state.queue[4])
+      state.queue = {}
+    end)
+
+    it("should queue one entry per mode for multi-mode mappings", function()
+      local state = require("what-key.state")
+      what_key.setup({})
+      state.queue = {}
+
+      what_key.add({ { "<leader>g", "<cmd>echo 'g'<cr>", desc = "G", mode = { "n", "v" } } })
+
+      assert.equal(2, #state.queue)
+      assert.equal("n", state.queue[1][2].mode)
+      assert.equal("v", state.queue[2][2].mode)
+      state.queue = {}
+    end)
+
+    it("should resolve icon tables and functions", function()
+      local state = require("what-key.state")
+      what_key.setup({})
+      state.queue = {}
+
+      what_key.add({
+        { "<leader>i", group = "icons", icon = { icon = "I" } },
+        {
+          "<leader>j",
+          group = "fn",
+          icon = function()
+            return "J"
+          end,
+        },
+      })
+
+      assert.equal("I", state.queue[1][1]["<leader>i"].icon)
+      assert.equal("J", state.queue[2][1]["<leader>j"].icon)
+      state.queue = {}
+    end)
+
+    it("should skip invalid entries without erroring", function()
+      local state = require("what-key.state")
+      what_key.setup({})
+      state.queue = {}
+
+      assert.has_no.errors(function()
+        what_key.add({ { nil, desc = "no lhs" }, { "<leader>e" } })
+      end)
+      assert.equal(0, #state.queue)
+    end)
+  end)
+
+  describe("register() with multiple modes", function()
+    it("should not share the opts table between queued modes", function()
+      local state = require("what-key.state")
+      what_key.setup({})
+      state.queue = {}
+
+      local opts = { mode = { "n", "x" }, prefix = "<leader>" }
+      what_key.register({ r = { "<cmd>echo 'r'<cr>", "R" } }, opts)
+
+      assert.equal(2, #state.queue)
+      assert.equal("n", state.queue[1][2].mode)
+      assert.equal("x", state.queue[2][2].mode)
+      assert.equal("<leader>", state.queue[2][2].prefix)
+      assert.same({ "n", "x" }, opts.mode)
+      state.queue = {}
+    end)
+  end)
+
+  describe("health", function()
+    it("should expose check() for :checkhealth what-key", function()
+      what_key.setup({})
+      assert.is_function(require("what-key.health").check)
+      assert.has_no.errors(function()
+        vim.cmd("checkhealth what-key")
+      end)
+    end)
   end)
 
   describe("Plugin integration", function()

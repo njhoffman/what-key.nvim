@@ -7,7 +7,7 @@ local M = {}
 function M.set_cursor(cursor_row)
   state.cursor.row = cursor_row
   vim.api.nvim_win_set_cursor(state.win, { cursor_row, 0 })
-  require("scrollview").refresh()
+  -- require("scrollview").refresh()
 end
 
 function M.show_cursor()

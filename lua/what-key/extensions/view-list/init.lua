@@ -65,7 +65,7 @@ local function render_list(text)
   local scrollbar = require("what-key.extensions.view-list.scrollbar")
   scrollbar.render(state.win, state.buf, #text.lines)
 
-  require("scrollview").refresh()
+  -- require("scrollview").refresh()
 
   -- vim.api.nvim_win_call(state.win, function()
   --   vim.fn.winrestview(view)

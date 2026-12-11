@@ -6,8 +6,20 @@ local modules = {
 
 --  󰞷 󰡱 ∅ 󰐕 
 local debug_flag = true
+
+--- The user's `logger` module when there is one; without it messages go nowhere, and warnings and
+--- errors are still shown with vim.notify.
+local function user_logger()
+  local ok, mod = pcall(require, "logger")
+  if ok and type(mod) == "table" and type(mod.init) == "function" then
+    return mod.init("whatkey")
+  end
+  local function ignore() end
+  return { trace = ignore, debug = ignore, info = ignore, warn = ignore, error = ignore }
+end
+
 local get_logger = function(level)
-  local _logger = require("logger").init("whatkey")
+  local _logger = user_logger()
   return function(msg, ...)
     if level == "trace" then
       if debug_flag then
